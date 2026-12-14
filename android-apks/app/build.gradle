@@ -1,0 +1,101 @@
+plugins {
+    id 'com.android.application'
+}
+
+def resolvedBaseUrl = (project.findProperty("LERNOS_BASE_URL") ?: "https://ais-dev-6e7ebjy336pvciy2ufqlfa-44014087917.europe-west1.run.app")
+    .toString()
+    .replaceAll('/+$', '')
+
+def keystorePath = project.findProperty("RELEASE_STORE_FILE")?.toString()
+def hasReleaseKeystore = keystorePath != null && file(keystorePath).exists()
+
+android {
+    namespace 'de.lernos.app'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 24
+        targetSdk 34
+        versionCode 10
+        versionName "1.0.9"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile file(keystorePath)
+                storePassword project.findProperty("RELEASE_STORE_PASSWORD")?.toString() ?: "lernos_keystore_pass"
+                keyAlias project.findProperty("RELEASE_KEY_ALIAS")?.toString() ?: "lernos"
+                keyPassword project.findProperty("RELEASE_KEY_PASSWORD")?.toString() ?: "lernos_keystore_pass"
+            }
+        }
+    }
+
+    flavorDimensions "appvariant"
+    productFlavors {
+        scanner {
+            dimension "appvariant"
+            applicationId "de.lernos.scanner"
+            resValue "string", "app_name", "LernOS Scanner"
+            resValue "color", "launcher_bg", "#0D9488"
+            buildConfigField "String", "START_URL", "\"https://appassets.lernos.local/?mode=scanner\""
+            buildConfigField "String", "REMOTE_BASE_URL", "\"${resolvedBaseUrl}\""
+            buildConfigField "String", "APP_ROLE", "\"scanner\""
+        }
+        tablet {
+            dimension "appvariant"
+            applicationId "de.lernos.tablet"
+            resValue "string", "app_name", "LernOS Tablet"
+            resValue "color", "launcher_bg", "#0284C7"
+            buildConfigField "String", "START_URL", "\"https://appassets.lernos.local/?device=tablet\""
+            buildConfigField "String", "REMOTE_BASE_URL", "\"${resolvedBaseUrl}\""
+            buildConfigField "String", "APP_ROLE", "\"tablet\""
+        }
+        handy {
+            dimension "appvariant"
+            applicationId "de.lernos.handy"
+            resValue "string", "app_name", "LernOS Handy"
+            resValue "color", "launcher_bg", "#0F172A"
+            buildConfigField "String", "START_URL", "\"https://appassets.lernos.local/?device=smartphone\""
+            buildConfigField "String", "REMOTE_BASE_URL", "\"${resolvedBaseUrl}\""
+            buildConfigField "String", "APP_ROLE", "\"handy\""
+        }
+        netffly {
+            dimension "appvariant"
+            applicationId "de.netffly.app"
+            resValue "string", "app_name", "Netffly"
+            resValue "color", "launcher_bg", "#E11D48"
+            buildConfigField "String", "START_URL", "\"https://appassets.lernos.local/\""
+            buildConfigField "String", "REMOTE_BASE_URL", "\"${resolvedBaseUrl}\""
+            buildConfigField "String", "APP_ROLE", "\"netffly\""
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}

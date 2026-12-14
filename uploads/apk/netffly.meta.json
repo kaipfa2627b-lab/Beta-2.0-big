@@ -1,0 +1,10 @@
+{
+  "target": "netffly",
+  "fileName": "netffly.apk",
+  "version": "1.0.9",
+  "minAndroid": "Android 9.0+",
+  "changelog": "Gesamtupdate v1.0.9: Cloud-Sync & Pairing-Bestätigung, Auto-Update-Check, Collegeblock/Ordner/Scanner/Stundenplan Upgrades.",
+  "sizeBytes": 11379711,
+  "sha256": "fd92a5b857ce5e1d7e543ca03cd4f13d772918b699e3c53fa997cfb1780b7542",
+  "uploadedAt": 1797256322819
+}

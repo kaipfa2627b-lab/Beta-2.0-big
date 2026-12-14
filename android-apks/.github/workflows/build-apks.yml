@@ -1,0 +1,70 @@
+name: Build 3 Android APKs (Scanner, Tablet, Handy)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'Ziel-URL der LernOS Web-App'
+        required: true
+        default: 'https://ais-dev-cdzwdwuevmr5uwixlo7z4q-132271661984.europe-west1.run.app'
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Generate Android Release Signing Keystore
+        run: |
+          mkdir -p "${{ github.workspace }}/keystore"
+          keytool -genkeypair -v \
+            -keystore "${{ github.workspace }}/keystore/lernos-release.jks" \
+            -alias lernos \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass lernos_keystore_pass \
+            -keypass lernos_keystore_pass \
+            -dname "CN=LernOS, OU=App, O=LernOS, L=Berlin, C=DE"
+
+      - name: Build Scanner, Tablet, and Handy APKs with Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Assemble all 3 signed Release APKs
+        run: |
+          APP_URL="${{ github.event.inputs.app_url || 'https://ais-dev-cdzwdwuevmr5uwixlo7z4q-132271661984.europe-west1.run.app' }}"
+          gradle assembleScannerRelease assembleTabletRelease assembleHandyRelease \
+            -PLERNOS_BASE_URL="$APP_URL" \
+            -PRELEASE_STORE_FILE="${{ github.workspace }}/keystore/lernos-release.jks" \
+            -PRELEASE_STORE_PASSWORD=lernos_keystore_pass \
+            -PRELEASE_KEY_ALIAS=lernos \
+            -PRELEASE_KEY_PASSWORD=lernos_keystore_pass
+
+      - name: Collect and rename final APKs
+        run: |
+          mkdir -p "${{ github.workspace }}/dist-apks"
+          cp app/build/outputs/apk/scanner/release/*-release.apk "${{ github.workspace }}/dist-apks/LernOS-Scanner.apk"
+          cp app/build/outputs/apk/tablet/release/*-release.apk "${{ github.workspace }}/dist-apks/LernOS-Tablet.apk"
+          cp app/build/outputs/apk/handy/release/*-release.apk "${{ github.workspace }}/dist-apks/LernOS-Handy.apk"
+          ls -lh "${{ github.workspace }}/dist-apks"
+
+      - name: Upload 3 APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LernOS-Android-APKs
+          path: ${{ github.workspace }}/dist-apks/*.apk
+          retention-days: 90

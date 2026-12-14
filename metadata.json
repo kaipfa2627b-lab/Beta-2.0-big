@@ -1,0 +1,8 @@
+{
+  "name": "Remix HooD.SchoolZz",
+  "description": "An operating system-style study app featuring persistent textbooks, page-flipping views, and a digital notebook with stylus support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
